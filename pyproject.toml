@@ -1,0 +1,11 @@
+[project]
+name = "nim-gpt-oss20b"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "openai>=1.100.1",
+    "openai-agents>=0.2.8",
+    "tavily-python>=0.7.11",
+]
