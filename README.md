@@ -75,3 +75,45 @@ nim-gpt-oss20b/
 ```bash
 uv run main.py
 ```
+
+# Gemma 3 (270M) 데모 사용법
+
+## 개요
+`gemma3-270m.py`는 Hugging Face Transformers를 사용하여 `google/gemma-3-270m` 모델을 로드하고 간단한 프롬프트에 대한 응답을 생성하는 예제입니다. CUDA 사용 가능 시 4bit 양자화로 메모리를 절약하고, CPU 환경에서는 FP32로 안전하게 실행되도록 구성했습니다.
+
+## 사전 준비
+- Hugging Face 토큰 준비 및 로그인
+	- `.env` 파일에 `HUGGINGFACE_HF_TOKEN`을 추가하거나, CLI에서 로그인합니다.
+	- CLI 로그인(선택):
+		```powershell
+		huggingface-cli login
+		```
+- 필요 패키지(상황별)
+	- 기본: `transformers`, `huggingface_hub`, `python-dotenv`
+	- 4bit 양자화(GPU): `bitsandbytes`
+	- device_map 자동 설정: `accelerate`
+
+## 실행 방법
+- 한 번만 프롬프트 입력(대화형):
+	```powershell
+	uv run .\gemma3-270m.py
+	# 콘솔에 표시되는 "프롬프트를 입력하세요:"에 문장을 입력
+	```
+- 비대화형(CLI 인자 전달):
+	```powershell
+	uv run .\gemma3-270m.py "How many 'r's in strawberry?"
+	```
+
+## 동작 방식 요약
+- CUDA가 있으면: `BitsAndBytesConfig(load_in_4bit=True)` + `device_map="auto"`
+- CUDA가 없으면: CPU FP32로 로드
+- 안전성: `model.eval()`, `torch.no_grad()`, `do_sample=False`로 탐욕적 디코딩 사용(샘플링 비활성화) → NaN/Inf 확률 문제 회피
+
+## 오류/트러블슈팅
+- `accelerate` 필요 오류: `uv pip install accelerate`
+- `bitsandbytes` 관련 오류(4bit 설정 시): `uv pip install bitsandbytes`
+- Hugging Face 모델 접근 권한 오류(gated repo): 해당 모델 페이지에서 접근 권한 요청 후, 토큰으로 인증 필요
+- Windows symlink 경고: 개발자 모드 활성화 또는 관리자 권한 실행(경고 무시 가능)
+
+## 참고 파일
+- `gemma3-270m.py`: Gemma 3 (270M) 모델 로딩 및 추론 예제

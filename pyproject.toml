@@ -8,4 +8,6 @@ dependencies = [
     "openai>=1.100.1",
     "openai-agents>=0.2.8",
     "tavily-python>=0.7.11",
+    "torch>=2.8.0",
+    "transformers>=4.55.2",
 ]
